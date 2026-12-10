@@ -47,7 +47,11 @@ jobs:
           key: ${{ secrets.SERVER_SSH_PRIVATE_KEY }}
           port: 22
           script: |
+            if ! command -v docker >/dev/null 2>&1; then
+              curl -fsSL https://get.docker.com | sh
+              sudo usermod -aG docker "$USER" || true
+            fi
             docker pull ${{ secrets.DOCKERHUB_USERNAME }}/simple-boot-deploy:latest
-            docker stop simple-boot-deploy
-            docker rm simple-boot-deploy
+            docker stop simple-boot-deploy || true
+            docker rm simple-boot-deploy || true
             docker run -d --name simple-boot-deploy --restart unless-stopped -p 8080:8080 ${{ secrets.DOCKERHUB_USERNAME }}/simple-boot-deploy:latest
