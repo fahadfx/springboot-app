@@ -3,198 +3,277 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>E2E Deployment Status</title>
+  <title>Spring Boot E2E Control Center</title>
   <style>
     :root {
-      --bg: #0b1020;
-      --card: #121a30;
-      --border: #243052;
-      --text: #eef2ff;
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #172033;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --success: #22c55e;
-      --success-bg: rgba(34, 197, 94, 0.14);
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --err: #f87171;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
-      color: var(--text);
+      margin: 0;
       min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(129, 140, 248, 0.14), transparent 40%),
+        var(--bg);
       display: flex;
-      align-items: center;
       justify-content: center;
+      align-items: center;
       padding: 24px;
     }
 
     .container {
       width: 100%;
-      max-width: 720px;
-      background: var(--card);
+      max-width: 780px;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 28px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
-    .top-bar {
+    .topbar {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .badge {
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #08101d;
+      font-size: 16px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: var(--success-bg);
-      color: var(--success);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      padding: 6px 12px;
+      padding: 7px 12px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 600;
+      background: rgba(34, 197, 94, 0.12);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.3);
     }
 
     .dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--success);
-    }
-
-    h1 {
-      font-size: 1.65rem;
-      margin-bottom: 8px;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 0.98rem;
-      line-height: 1.5;
-      margin-bottom: 24px;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
-      margin-bottom: 24px;
+      margin: 22px 0;
     }
 
-    .tile {
-      background: rgba(11, 16, 32, 0.65);
+    .stat {
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 16px;
     }
 
-    .tile-label {
-      color: var(--muted);
-      font-size: 0.78rem;
+    .stat-label {
+      font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
+      color: var(--muted);
       margin-bottom: 6px;
     }
 
-    .tile-value {
+    .stat-value {
       font-size: 1rem;
       font-weight: 600;
+      color: var(--text);
       word-break: break-word;
     }
 
     .actions {
       display: flex;
-      gap: 12px;
       flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
     }
 
     button {
-      background: var(--accent);
-      color: #061326;
-      border: none;
+      border: 1px solid transparent;
       border-radius: 10px;
-      padding: 11px 18px;
-      font-size: 0.92rem;
-      font-weight: 700;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
       cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
-    button:hover {
-      filter: brightness(1.08);
+    button:active {
+      transform: scale(0.98);
     }
 
-    .response-box {
-      margin-top: 18px;
-      background: #080d1a;
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0ea5e9);
+      color: #06101c;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(148, 163, 184, 0.38);
+    }
+
+    .console-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px;
+      border-radius: 14px;
+      background: #070b12;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #a7f3d0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.85rem;
-      color: #bae6fd;
-      white-space: pre-wrap;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    .error-text {
+      color: var(--err);
     }
   </style>
 </head>
 <body>
   <main class="container">
-    <div class="top-bar">
-      <span class="badge"><span class="dot"></span> Live on E2E Server</span>
-      <span style="color: var(--muted); font-size: 0.85rem;">GitHub Actions → Docker Hub → SSH</span>
-    </div>
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">SB</div>
+        <div>
+          <h1>Spring Boot E2E Dashboard</h1>
+          <p>Automated CI/CD Pipeline • GitHub Actions → Docker Hub → E2E Server</p>
+        </div>
+      </div>
+      <div class="pill">
+        <span class="dot"></span>
+        <span>UI v3 • Live</span>
+      </div>
+    </header>
 
-    <h1>Spring Boot Auto-Deploy Dashboard</h1>
-    <p class="subtitle">
-      Every push to <strong>main</strong> builds and tests the app, pushes a fresh image to Docker Hub, and redeploys automatically.
-    </p>
-
-    <div class="grid">
-      <div class="tile">
-        <div class="tile-label">Target Server</div>
-        <div class="tile-value">216.48.181.202</div>
+    <section class="grid">
+      <div class="stat">
+        <div class="stat-label">Target Host</div>
+        <div class="stat-value">216.48.181.202:8080</div>
       </div>
-      <div class="tile">
-        <div class="tile-label">Runtime</div>
-        <div class="tile-value">Spring Boot 3 + Java 17</div>
+      <div class="stat">
+        <div class="stat-label">Runtime Stack</div>
+        <div class="stat-value">Java 17 • Spring Boot</div>
       </div>
-      <div class="tile">
-        <div class="tile-label">API Health</div>
-        <div class="tile-value" id="healthText">Checking...</div>
+      <div class="stat">
+        <div class="stat-label">Health Endpoint</div>
+        <div class="stat-value">/api/status</div>
       </div>
-    </div>
+    </section>
 
     <div class="actions">
-      <button type="button" onclick="checkApi()">Test Backend API</button>
+      <button class="btn-primary" onclick="checkStatus()">Test /api/status</button>
+      <button class="btn-secondary" onclick="clearOutput()">Clear Output</button>
     </div>
 
-    <div class="response-box" id="apiOutput">Click "Test Backend API" to fetch /api/status</div>
+    <div class="console-header">
+      <span>API Response Inspector</span>
+      <span id="timestamp">Ready</span>
+    </div>
+    <pre id="result">Click "Test /api/status" to verify your Spring Boot backend endpoint.</pre>
   </main>
 
   <script>
-    async function checkApi() {
-      const out = document.getElementById("apiOutput");
-      const badge = document.getElementById("healthText");
+    async function checkStatus() {
+      const resultEl = document.getElementById("result");
+      const timeEl = document.getElementById("timestamp");
+      resultEl.classList.remove("error-text");
+      resultEl.textContent = "Requesting /api/status...";
+
       try {
         const res = await fetch("/api/status");
         const data = await res.json();
-        badge.textContent = "Healthy";
-        out.textContent = JSON.stringify(data, null, 2);
+        resultEl.textContent = JSON.stringify(data, null, 2);
+        timeEl.textContent = "Checked at " + new Date().toLocaleTimeString();
       } catch (err) {
-        badge.textContent = "Unreachable";
-        out.textContent = "Error: " + err.message;
+        resultEl.classList.add("error-text");
+        resultEl.textContent = "Failed to reach /api/status: " + err.message;
+        timeEl.textContent = "Error at " + new Date().toLocaleTimeString();
       }
     }
-    checkApi();
+
+    function clearOutput() {
+      const resultEl = document.getElementById("result");
+      const timeEl = document.getElementById("timestamp");
+      resultEl.classList.remove("error-text");
+      resultEl.textContent = "Output cleared. Click \"Test /api/status\" to run again.";
+      timeEl.textContent = "Cleared";
+    }
   </script>
 </body>
 </html>
